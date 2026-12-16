@@ -34,6 +34,12 @@ public class AdminPage extends BasePage {
         return this;
     }
 
+    /** Waits for the login form after arriving at /admin through a link rather than openLogin(). */
+    public AdminPage waitForLogin() {
+        waitForVisible(LOGIN);
+        return this;
+    }
+
     public boolean isLoginDisplayed() {
         return !driver.findElements(LOGIN).isEmpty() && driver.findElement(LOGIN).isDisplayed();
     }

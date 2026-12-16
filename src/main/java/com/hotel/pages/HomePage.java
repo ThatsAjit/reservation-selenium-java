@@ -2,6 +2,7 @@ package com.hotel.pages;
 
 import com.hotel.config.ConfigReader;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
@@ -12,6 +13,14 @@ import java.util.Map;
 public class HomePage extends BasePage {
 
     private static final By ROOM_CARDS = By.cssSelector(".room-card");
+    private static final By HERO_HEADING = By.cssSelector("h1");
+    private static final By NAV_BRAND = By.cssSelector("a.navbar-brand");
+    private static final By NAV_LINKS = By.cssSelector("nav a.nav-link");
+    private static final By CHECK_AVAILABILITY = By.xpath("//button[normalize-space()='Check Availability']");
+    private static final By CARD_TYPE = By.cssSelector(".card-title");
+    private static final By CARD_DESCRIPTION = By.cssSelector("p.card-text");
+    private static final By CARD_FEATURES = By.cssSelector(".badge");
+    private static final By CARD_PRICE = By.cssSelector(".card-footer .fw-bold");
     private static final By BOOK_NOW = By.xpath(".//a[normalize-space()='Book now']");
     private static final By CONTACT_NAME = By.id("name");
     private static final By CONTACT_EMAIL = By.id("email");
@@ -106,5 +115,59 @@ public class HomePage extends BasePage {
 
     public void waitForText(String text) {
         waitUntil(d -> pageContains(text));
+    }
+
+    /** The hero heading, "Welcome to <hotel name>". */
+    public String heroHeading() {
+        return text(HERO_HEADING);
+    }
+
+    /** The hotel name in the navigation bar brand link. */
+    public String brandName() {
+        return driver.findElement(NAV_BRAND).getDomProperty("textContent").trim();
+    }
+
+    /** Navigation bar link texts; read through textContent so a collapsed menu still reports them. */
+    public List<String> navLinks() {
+        return driver.findElements(NAV_LINKS).stream()
+                .map(e -> e.getDomProperty("textContent").trim())
+                .filter(t -> !t.isEmpty())
+                .toList();
+    }
+
+    /** Clicks a navigation bar link by its text, through JavaScript because the menu may be collapsed. */
+    public void followNavLink(String text) {
+        WebElement link = driver.findElements(NAV_LINKS).stream()
+                .filter(e -> text.equals(e.getDomProperty("textContent").trim()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("No navigation link " + text + " in " + navLinks()));
+        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", link);
+    }
+
+    public String cardType(WebElement card) {
+        return card.findElement(CARD_TYPE).getText().trim();
+    }
+
+    public String cardDescription(WebElement card) {
+        return card.findElement(CARD_DESCRIPTION).getText().trim();
+    }
+
+    public int cardFeatureCount(WebElement card) {
+        return card.findElements(CARD_FEATURES).size();
+    }
+
+    /** The footer price text, e.g. "£100 per night". */
+    public String cardPrice(WebElement card) {
+        return card.findElement(CARD_PRICE).getText().replaceAll("\\s+", " ").trim();
+    }
+
+    /** Re-queries the rooms for the dates in the availability form and waits for the list to render again. */
+    public HomePage checkAvailability() {
+        // The button sits under the sticky navigation when scrolled, so a native click is intercepted.
+        WebElement button = waitForVisible(CHECK_AVAILABILITY);
+        scrollIntoView(button);
+        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", button);
+        waitForAll(ROOM_CARDS);
+        return this;
     }
 }

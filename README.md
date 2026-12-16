@@ -25,7 +25,7 @@ Notes:
 - The contact form's Submit button sits at the bottom of a long page under a fixed navbar, so it is
   clicked through JavaScript.
 
-## Features and scenarios (12)
+## Features and scenarios (18)
 
 | Feature (tag) | Scenario |
 |---|---|
@@ -41,6 +41,12 @@ Notes:
 | admin | Admin login with a wrong password stays on the login page |
 | admin | Creating a room adds it to the list |
 | admin | Logging out returns to the front page |
+| frontpage (`@frontpage`) | The page is branded with the hotel name |
+| frontpage | The navigation bar links to every section and the admin area |
+| frontpage | Every room card shows its type, description, features and a nightly price in pounds |
+| frontpage | The default availability search is a one-night stay from today |
+| frontpage | Checking availability for the default dates keeps every room bookable |
+| frontpage | The Admin link opens the admin login |
 
 ## Running
 
@@ -84,8 +90,8 @@ src/test/java/com/hotel/bdd/
   runners/TestRunner.java           Cucumber + TestNG entry point, report plugins
   hooks/Hooks.java                  browser per scenario, screenshot on failure
   context/ScenarioContext.java      state shared between steps (pages, stay dates, new room)
-  steps/                            GuestSteps, AdminSteps
+  steps/                            GuestSteps, AdminSteps, FrontPageSteps
 src/test/resources/
-  features/                         rooms, booking, contact, admin
+  features/                         rooms, booking, contact, admin, frontpage
   config.properties
 ```
